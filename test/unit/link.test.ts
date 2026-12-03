@@ -19,6 +19,7 @@ describe('the deal link', () => {
     const link = encodeDealLink(deal);
     expect(link.startsWith('https://flaset.ai/app/deal/open#d=')).toBe(true);
     expect(encodeDealLink({ ...deal, chainId: 8453 }).startsWith('https://flaset.ai/app-base/deal/open#d=')).toBe(true);
+    expect(encodeDealLink({ ...deal, chainId: 99901 }).startsWith('https://flaset.ai/app/deal/open?chain=elysium#d=')).toBe(true);
     expect(encodeDealLink(deal, { origin: 'https://example.org/' }).startsWith('https://example.org/app/deal/open#d=')).toBe(true);
     const p = payloadOf(link);
     // the app's link payload: { v: 3, chainId, contract, terms, sellerSig }, uint256 as strings and uint64 as numbers
@@ -41,6 +42,15 @@ describe('the deal link', () => {
       expect(decodeDealLink(link.split('#')[1]!)).toEqual(deal);
       if (!deal.whitelist) expect(decodeDealLink(new URLSearchParams(link.split('#')[1]).get('d')!)).toEqual(deal);
     }
+  });
+
+  it('opens an Elysium deal on the app with ?chain=elysium, and decodes it', async () => {
+    const d = createDeal({ chainId: 99901, seller: seller.address, sell: { token: '0xbA876237B0F021A6c6D852d6c26E107997cC5E81', amount: 10n ** 18n }, price: { token: '0xb47c4C8F73F009CC0C0d3f92B388d13E293F0B65', amount: 40_000_000n }, buyers: 'anyone' });
+    const deal: SignedDeal = { chainId: d.chainId, terms: d.terms, sellerSig: await seller.signTypedData(d.typedData), whitelist: d.whitelist };
+    const link = encodeDealLink(deal);
+    expect(link.startsWith('https://flaset.ai/app/deal/open?chain=elysium#d=')).toBe(true);
+    expect(payloadOf(link)).toMatchObject({ v: 3, chainId: 99901, contract: DEPLOYMENTS[99901].FlasetDeals.address });
+    expect(decodeDealLink(link)).toEqual(deal);
   });
 
   it('reads a link built the way the app builds it', async () => {

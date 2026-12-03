@@ -68,5 +68,22 @@ export const ADDRESSES = {
     "SablierLockup": {
       "address": "0xc19a09A66887017F603E5dF420ed3Cb9a5c07C0A"
     }
+  },
+  "99901": {
+    "chainId": 99901,
+    "name": "Elysium",
+    "FlasetDeals": {
+      "address": "0xb535ec8A86633502Dc8a8415FD7a3f2Eda1b2Cdd",
+      "deployBlock": 16141657,
+      "deployTx": "0x793716f4d8ddf45bbd7b00c6aec2cfa0376d100b9e2d91f3956586c59fc58794"
+    },
+    "FlasetRegistry": {
+      "address": "0x8fbB95d5c5f4612B4E8376133508F47BB875Af2A",
+      "deployBlock": 15794795,
+      "deployTx": "0xb71268105ed602828bb8f3d855aa337900b282c67c0a666ef0c8ab54e845469b"
+    },
+    "SablierLockup": {
+      "address": "0x6A9C161ead16aFA086e69Caa16C25c777ec4A4E2"
+    }
   }
 } as const;

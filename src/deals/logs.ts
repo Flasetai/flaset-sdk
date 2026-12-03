@@ -19,7 +19,8 @@ export async function searchBackwards<T>(
   get: (from: bigint, to: bigint) => Promise<T[]>,
   found: (items: T[]) => boolean = () => false,
 ): Promise<T[]> {
-  const to = range.toBlock ?? (await client.getBlockNumber());
+  // the latest block uncached, so that a deal settled a moment ago is in the range
+  const to = range.toBlock ?? (await client.getBlockNumber({ cacheTime: 0 }));
   const step = range.window ?? chainOf(chainId).logWindow;
   const out: T[] = [];
   for (let hi = to; hi >= range.fromBlock; hi -= step) {

@@ -1,0 +1,25 @@
+{
+  "chainId": 99901,
+  "native": {
+    "symbol": "HYPE",
+    "name": "HYPE",
+    "decimals": 18,
+    "wrapped": "0xbA876237B0F021A6c6D852d6c26E107997cC5E81"
+  },
+  "tokens": [
+    {
+      "address": "0xbA876237B0F021A6c6D852d6c26E107997cC5E81",
+      "symbol": "WHYPE",
+      "name": "Wrapped HYPE",
+      "decimals": 18,
+      "kind": "wrapped"
+    },
+    {
+      "address": "0xb47c4C8F73F009CC0C0d3f92B388d13E293F0B65",
+      "symbol": "USDC",
+      "name": "USD Coin",
+      "decimals": 6,
+      "kind": "stable"
+    }
+  ]
+}

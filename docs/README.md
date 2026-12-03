@@ -16,8 +16,8 @@ Every function of the `deals` part, with its options. Import from `flaset-sdk/de
 
 ## Chains and clients
 
-`chains` names each chain: `chains.robinhood`, `chains.base`, `chains.bnbChain` and `chains.ethereum`. Pass one
-wherever a function takes `chainId`.
+`chains` names each chain: `chains.robinhood`, `chains.base`, `chains.bnbChain`, `chains.ethereum` and
+`chains.elysium`. Pass one wherever a function takes `chainId`.
 
 ```ts
 import { chains, flashDealsClient } from 'flaset-sdk/deals';
@@ -181,8 +181,11 @@ The fee is 0.2% of the price, taken from the seller's side in the price token. A
 | Base | `0x0Aed92C2AAc63e8dd1f325a0Ca3EbE78cceb0F58` | `0x8fbB95d5c5f4612B4E8376133508F47BB875Af2A` | `0xc19a09A66887017F603E5dF420ed3Cb9a5c07C0A` |
 | BNB Chain | `0x0Aed92C2AAc63e8dd1f325a0Ca3EbE78cceb0F58` | `0x8fbB95d5c5f4612B4E8376133508F47BB875Af2A` | `0x6cd06Aaf06506bC3fF382d83023354E2B80EeD22` |
 | Ethereum | `0x0Aed92C2AAc63e8dd1f325a0Ca3EbE78cceb0F58` | `0x8fbB95d5c5f4612B4E8376133508F47BB875Af2A` | `0x93b37Bd5B6b278373217333Ac30D7E74c85fBDCB` |
+| Elysium | `0xb535ec8A86633502Dc8a8415FD7a3f2Eda1b2Cdd` | `0x8fbB95d5c5f4612B4E8376133508F47BB875Af2A` | `0x6A9C161ead16aFA086e69Caa16C25c777ec4A4E2` |
 
-- Every `FlasetDeals` and `FlasetRegistry` address is an exact match on [Sourcify](https://sourcify.dev).
+- On Robinhood Chain, Base, BNB Chain and Ethereum, every `FlasetDeals` and `FlasetRegistry` address is an exact
+  match on [Sourcify](https://sourcify.dev). On Elysium they are not verified.
+- Sablier has no Lockup of its own on Elysium. The one there is Sablier's code, deployed by Flaset.
 - `DEPLOYMENTS` holds them in code.
 - `flasetDealsAbi`, `flasetRegistryAbi` and `sablierLockupAbi` are typed for viem.
 - `deployments/` in this repo has one JSON file per chain, with each address, its deploy block and its ABI. Import it

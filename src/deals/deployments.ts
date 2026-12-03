@@ -1,4 +1,4 @@
-// Contract addresses per chain (same as deployments/*.json, all exact matches on Sourcify).
+// Contract addresses per chain (same as deployments/*.json; exact matches on Sourcify, except on Elysium, where they are not verified).
 import type { Address, Hex } from 'viem';
 import { ADDRESSES } from './addresses.js';
 import { chainOf, type ChainId } from '../chains.js';
@@ -37,6 +37,7 @@ export const DEPLOYMENTS: Record<ChainId, Deployment> = {
   8453: toDeployment(ADDRESSES[8453]),
   56: toDeployment(ADDRESSES[56]),
   1: toDeployment(ADDRESSES[1]),
+  99901: toDeployment(ADDRESSES[99901]),
 };
 
 /** The Flash Deals contracts on a chain; throws for a chain Flash Deals does not run on. */

@@ -41,6 +41,7 @@ await buyerWallet.sendTransaction({ account: buyer, ...buy.settle(buyerSig) });
 | Base | `0x0Aed92C2AAc63e8dd1f325a0Ca3EbE78cceb0F58` |
 | BNB Chain | `0x0Aed92C2AAc63e8dd1f325a0Ca3EbE78cceb0F58` |
 | Ethereum | `0x0Aed92C2AAc63e8dd1f325a0Ca3EbE78cceb0F58` |
+| Elysium | `0xb535ec8A86633502Dc8a8415FD7a3f2Eda1b2Cdd` |
 
 ## Links
 

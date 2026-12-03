@@ -7,6 +7,7 @@ import robinhood from './token-lists/4663.json' with { type: 'json' };
 import base from './token-lists/8453.json' with { type: 'json' };
 import bnb from './token-lists/56.json' with { type: 'json' };
 import ethereum from './token-lists/1.json' with { type: 'json' };
+import elysium from './token-lists/99901.json' with { type: 'json' };
 
 export interface ListToken {
   address: Address;
@@ -28,7 +29,7 @@ export interface TokenList {
   tokens: ListToken[];
 }
 
-const LISTS: Record<number, TokenList> = Object.fromEntries(([robinhood, base, bnb, ethereum] as TokenList[]).map((l) => [l.chainId, l]));
+const LISTS: Record<number, TokenList> = Object.fromEntries(([robinhood, base, bnb, ethereum, elysium] as TokenList[]).map((l) => [l.chainId, l]));
 
 /** The chain's standard token list, or null for a chain without one */
 export const standardList = (chainId: number): TokenList | null => LISTS[chainId] ?? null;

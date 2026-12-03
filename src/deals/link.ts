@@ -1,4 +1,5 @@
-// Deal links: `<origin><appPath>/deal/open#d=<deal>&l=<list>`, same format as the app.
+// Deal links: `<origin><appPath>/deal/open#d=<deal>&l=<list>`, same format as the app (`?chain=<appChain>` before the `#`
+// for a chain without an app path of its own).
 // d = base64url JSON { v: 3, chainId, contract, terms, sellerSig } (uint256 as decimal strings, uint64 as numbers).
 // l = concatenated 20-byte addresses, base64url. Data lives in the fragment, so it is never sent to a server.
 import { getAddress, isAddress, type Address, type Hex } from 'viem';
@@ -132,7 +133,9 @@ export function encodeDealLink(deal: SignedDeal, opts: { origin?: string } = {})
   const payload = { v: 3, chainId, contract, terms: termsJson(terms), sellerSig };
   const origin = (opts.origin ?? DEFAULT_ORIGIN).replace(/\/+$/, '');
   const list = terms.buyerMode === BUYER_MODE.whitelist && whitelist ? `&l=${packList(whitelist)}` : '';
-  return `${origin}${chainOf(chainId).appPath}/deal/open#d=${toB64url(JSON.stringify(payload))}${list}`;
+  const c = chainOf(chainId);
+  const query = c.appChain ? `?chain=${c.appChain}` : '';
+  return `${origin}${c.appPath}/deal/open${query}#d=${toB64url(JSON.stringify(payload))}${list}`;
 }
 
 /** Parses a full link, a fragment, or a bare `d` value. Throws INVALID_LINK when the app would reject it. */

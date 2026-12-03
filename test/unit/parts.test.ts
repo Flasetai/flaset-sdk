@@ -7,10 +7,13 @@ import {
   buyerSide,
   cancelRequest,
   chainOf,
+  chains,
   codeKind,
   createDeal,
   describeVesting,
   flasetDealsAbi,
+  flasetRegistryAbi,
+  flashDealsClient,
   listedToken,
   lookalikeOf,
   settleCall,
@@ -20,6 +23,7 @@ import {
   whitelistVerify,
 } from '../../src/index.js';
 import deployments4663 from '../../deployments/4663.json' with { type: 'json' };
+import deployments99901 from '../../deployments/99901.json' with { type: 'json' };
 import { USDG_4663, WETH_4663, testAccount } from '../helpers.js';
 
 const seller = testAccount('seller');
@@ -43,13 +47,16 @@ describe('the whitelist', () => {
 
 describe('deployments', () => {
   it('has FlasetDeals, FlasetRegistry and the Lockup on each chain', () => {
-    expect(Object.keys(DEPLOYMENTS).map(Number).sort((a, b) => a - b)).toEqual([1, 56, 4663, 8453]);
+    expect(Object.keys(DEPLOYMENTS).map(Number).sort((a, b) => a - b)).toEqual([1, 56, 4663, 8453, 99901]);
     expect(DEPLOYMENTS[4663].FlasetDeals.address).toBe('0x2c5224c5e456B9E1CeE0E6F1ffF8106Cd383e449');
     expect(DEPLOYMENTS[4663].FlasetRegistry.address).toBe('0xb41a45AEE32806061DDe1341249170BE3559FB8c');
     for (const id of [8453, 56, 1] as const) {
       expect(DEPLOYMENTS[id].FlasetDeals.address).toBe('0x0Aed92C2AAc63e8dd1f325a0Ca3EbE78cceb0F58');
       expect(DEPLOYMENTS[id].FlasetRegistry.address).toBe('0x8fbB95d5c5f4612B4E8376133508F47BB875Af2A');
     }
+    expect(DEPLOYMENTS[99901].FlasetDeals.address).toBe('0xb535ec8A86633502Dc8a8415FD7a3f2Eda1b2Cdd');
+    expect(DEPLOYMENTS[99901].FlasetRegistry.address).toBe('0x8fbB95d5c5f4612B4E8376133508F47BB875Af2A');
+    expect(DEPLOYMENTS[99901].SablierLockup.address).toBe('0x6A9C161ead16aFA086e69Caa16C25c777ec4A4E2');
     for (const d of Object.values(DEPLOYMENTS)) {
       for (const a of [d.FlasetDeals.address, d.FlasetRegistry.address, d.SablierLockup.address]) expect(getAddress(a)).toBe(a);
       expect(d.FlasetDeals.deployBlock).toBeGreaterThan(d.FlasetRegistry.deployBlock);
@@ -65,8 +72,47 @@ describe('deployments', () => {
       [56, 'BNB Chain', '/app-bnb'],
       [4663, 'Robinhood Chain', '/app'],
       [8453, 'Base', '/app-base'],
+      [99901, 'Elysium', '/app'],
     ]);
+    expect(Object.values(CHAINS).filter((c) => 'appChain' in c).map((c) => [c.id, (c as { appChain?: string }).appChain])).toEqual([[99901, 'elysium']]);
     expect(() => chainOf(10)).toThrow(/chain 10/);
+  });
+});
+
+describe('Elysium', () => {
+  const WHYPE = '0xbA876237B0F021A6c6D852d6c26E107997cC5E81';
+  const USDC = '0xb47c4C8F73F009CC0C0d3f92B388d13E293F0B65';
+  const input = { chainId: chains.elysium, seller: seller.address, sell: { token: WHYPE, amount: 10n ** 18n }, price: { token: USDC, amount: 40_000_000n }, buyers: 'anyone' } as const;
+
+  it('is chain 99901, on its own RPC and explorer', () => {
+    expect(chains.elysium).toBe(99901);
+    const c = flashDealsClient(chains.elysium);
+    expect(c.chain?.id).toBe(99901);
+    expect(c.chain?.nativeCurrency.symbol).toBe('HYPE');
+    expect(c.chain?.rpcUrls.default.http).toEqual(['https://rpc.elysium.kinetiq.xyz']);
+    expect(c.chain?.blockExplorers?.default.url).toBe('https://elysium.kinetiq.xyz');
+  });
+  it('matches its JSON file, with the ABIs of the other chains', () => {
+    expect(deployments99901.contracts.FlasetDeals.address).toBe(DEPLOYMENTS[99901].FlasetDeals.address);
+    expect(BigInt(deployments99901.contracts.FlasetDeals.deployBlock)).toBe(DEPLOYMENTS[99901].FlasetDeals.deployBlock);
+    expect(JSON.stringify(deployments99901.contracts.FlasetDeals.abi)).toBe(JSON.stringify(flasetDealsAbi));
+    expect(JSON.stringify(deployments99901.contracts.FlasetRegistry.abi)).toBe(JSON.stringify(flasetRegistryAbi));
+    expect(deployments99901.contracts.SablierLockup.address).toBe(DEPLOYMENTS[99901].SablierLockup.address);
+  });
+  it('signs for its own FlasetDeals, with or without vesting', () => {
+    const d = createDeal(input);
+    expect(d.terms.vestingBps).toBe(0);
+    expect(d.typedData.domain).toMatchObject({ chainId: 99901, verifyingContract: '0xb535ec8A86633502Dc8a8415FD7a3f2Eda1b2Cdd' });
+    const v = createDeal({ ...input, vesting: { percent: 25, shape: 'linear', duration: 90 * 86_400 } });
+    expect(v.terms.vestingBps).toBe(2500);
+    expect(v.typedData.domain).toMatchObject({ chainId: 99901, verifyingContract: '0xb535ec8A86633502Dc8a8415FD7a3f2Eda1b2Cdd' });
+  });
+  it('has its standard list: WHYPE and USDC', () => {
+    expect(standardList(99901)!.tokens.map((t) => [t.symbol, t.kind])).toEqual([['WHYPE', 'wrapped'], ['USDC', 'stable']]);
+    expect(standardList(99901)!.native?.wrapped).toBe(WHYPE);
+    expect(listedToken(99901, USDC.toLowerCase())?.decimals).toBe(6);
+    expect(lookalikeOf(99901, '0x00000000000000000000000000000000000000aa', 'USDC', null)?.symbol).toBe('USDC');
+    expect(lookalikeOf(99901, '0x00000000000000000000000000000000000000aa', 'HYPE', null)?.symbol).toBe('HYPE');
   });
 });
 
